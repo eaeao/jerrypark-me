@@ -88,20 +88,38 @@ export function ldJsonScript (data) {
   }
 }
 
+// og:locale 값. 'en'이면 en_US, 그 밖에는 ko_KR.
+export function ogLocale (lang) {
+  return lang === 'en' ? 'en_US' : 'ko_KR'
+}
+
+// 영어 화면에서 영어 칸(titleEn·conEn)이 비어 한국어를 대신 보여 주는 요소에 붙일 lang 값.
+// 번역이 있거나 한국어 화면이면 null이라 Vue가 lang 속성을 그리지 않는다.
+// 공백만 있는 칸은 비어 있는 것으로 본다(utils/i18n.js의 hasText와 같은 규칙. 이 파일은 sitemap 서버 미들웨어도 쓰므로 import 없이 둔다).
+export function fallbackLang (lang, translated) {
+  const hasTranslation = typeof translated === 'string' && translated.trim() !== ''
+  return lang === 'en' && !hasTranslation ? 'ko' : null
+}
+
 // 홈·카테고리 같은 목록 페이지의 head. 페이지마다 다른 title/description과 canonical·OG를 넣는다.
-export function listPageHead ({ title, ogTitle, description, path }) {
+// lang('ko' | 'en')을 주면 og:locale도 넣는다(주지 않은 호출은 예전처럼 og:locale 없음).
+export function listPageHead ({ title, ogTitle, description, path, lang }) {
   const url = absoluteUrl(path)
+  const meta = [
+    { hid: 'description', name: 'description', content: description },
+    { hid: 'og:type', property: 'og:type', content: 'website' },
+    { hid: 'og:site_name', property: 'og:site_name', content: SITE_NAME },
+    { hid: 'og:title', property: 'og:title', content: ogTitle || title },
+    { hid: 'og:description', property: 'og:description', content: description },
+    { hid: 'og:url', property: 'og:url', content: url },
+    { hid: 'og:image', property: 'og:image', content: DEFAULT_OG_IMAGE }
+  ]
+  if (lang) {
+    meta.push({ hid: 'og:locale', property: 'og:locale', content: ogLocale(lang) })
+  }
   return {
     title,
-    meta: [
-      { hid: 'description', name: 'description', content: description },
-      { hid: 'og:type', property: 'og:type', content: 'website' },
-      { hid: 'og:site_name', property: 'og:site_name', content: SITE_NAME },
-      { hid: 'og:title', property: 'og:title', content: ogTitle || title },
-      { hid: 'og:description', property: 'og:description', content: description },
-      { hid: 'og:url', property: 'og:url', content: url },
-      { hid: 'og:image', property: 'og:image', content: DEFAULT_OG_IMAGE }
-    ],
+    meta,
     link: [
       { hid: 'canonical', rel: 'canonical', href: url }
     ]

@@ -28,8 +28,8 @@
         <router-link
           exact
           to="/articles/"
-          title="인쇄"
-          aria-label="인쇄 페이지로 이동"
+          :title="$t('common.print')"
+          :aria-label="$t('header.printLink')"
         >
           <i class="material-icons">print</i>
         </router-link>

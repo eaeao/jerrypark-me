@@ -8,13 +8,13 @@
       :aria-label="linkTitle"
       itemprop="url"
     >
-      <div class="container" :class="{'is-loaded': isImageLoaded}" :title="portfolio.title">
+      <div class="container" :class="{'is-loaded': isImageLoaded}" :title="localized.title">
         <img
           v-if="portfolio.isMain"
           class="is_main_image"
           src="/static/img/tab.png"
-          alt="추천 포트폴리오"
-          title="추천 포트폴리오"
+          :alt="$t('card.featured')"
+          :title="$t('card.featured')"
           itemprop="award"
         />
         <div class="hiddenWrapper">
@@ -30,7 +30,7 @@
             itemprop="image"
           >
           <div class="card_body">
-            <p class="title" itemprop="headline">{{ portfolio.title }}</p>
+            <p class="title" itemprop="headline" :lang="titleLang">{{ localized.title }}</p>
             <p class="date">
               <time :datetime="isoDate" itemprop="datePublished">{{ portfolio.date }}</time>
             </p>
@@ -45,7 +45,7 @@
 </template>
 
 <script>
-    import {articlePath as articlePathOf} from '~/utils/site'
+    import {articlePath as articlePathOf, fallbackLang} from '~/utils/site'
 
     export default {
         name: "card",
@@ -63,17 +63,27 @@
         },
         computed: {
             articlePath() {
+                // 주소는 언어와 상관없이 한국어 제목으로 만든다(sitemap·canonical과 같은 주소).
                 return articlePathOf(this.portfolio.title)
             },
+            // 화면 언어의 제목(영어가 비면 한국어). 언어를 바꾸면 이미 받은 titleEn으로 다시 계산된다.
+            localized() {
+                return this.$lp(this.portfolio)
+            },
+            titleLang() {
+                return fallbackLang(this.$store.state.lang, this.portfolio.titleEn)
+            },
             linkTitle() {
-                const category = this.categoryTitle ? `[${this.categoryTitle}] ` : ''
-                return `${category}${this.portfolio.title} - 상세 보기`
+                if (this.categoryTitle) {
+                    return this.$t('card.linkWithCategory', {category: this.categoryTitle, title: this.localized.title})
+                }
+                return this.$t('card.link', {title: this.localized.title})
             },
             categoryTitle() {
                 return this.portfolio.category && this.portfolio.category.title ? this.portfolio.category.title : ''
             },
             imageAlt() {
-                return `${this.portfolio.title} 대표 이미지`
+                return this.$t('card.coverAlt', {title: this.localized.title})
             },
             coverSrc() {
                 if (this.hasImageError || !this.portfolio.cover) {
@@ -180,6 +190,13 @@
           /* autoprefixer: off */
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
+
+          // 영어 제목은 단어 중간에서 끊지 않는다(한국어 대체 제목은 lang="ko"라 위 break-all 그대로).
+          &:lang(en) {
+            word-break: normal;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+          }
         }
 
         .date {

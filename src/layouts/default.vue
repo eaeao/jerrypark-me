@@ -6,14 +6,16 @@
         <list-content v-if="!hasError" :portfolios="portfolios"/>
         <nuxt/>
       </main>
-      <footer class="site-footer" aria-label="사이트 정보">
-        <nuxt-link to="/privacy/">개인정보 처리방침</nuxt-link>
+      <footer class="site-footer" :aria-label="$t('footer.label')">
+        <nuxt-link to="/privacy/">{{ $t('footer.privacy') }}</nuxt-link>
       </footer>
     </div>
     <!-- 3D 종이비행기 오버레이 (클라이언트 전용) -->
     <client-only>
       <paper-airplane/>
     </client-only>
+    <!-- 오른쪽 아래 한국어·영어 전환 -->
+    <lang-switch/>
   </div>
 </template>
 
@@ -21,11 +23,21 @@
     import {mapActions} from 'vuex'
     import Header from '~/components/header/index'
     import List from '~/components/list/index'
+    import LangSwitch from '~/components/langSwitch/index'
 
     export default {
+        head() {
+            // 화면 언어에 맞춰 <html lang>을 바꾼다(nuxt.config.js의 기본값 'ko'를 덮어씀).
+            return {
+                htmlAttrs: {
+                    lang: this.$store.state.lang
+                }
+            }
+        },
         components: {
             'head-content': Header,
             'list-content': List,
+            'lang-switch': LangSwitch,
             // 장식용이라 첫 화면 스크립트에 넣지 않고 따로 불러온다(<client-only> 안이라 서버 렌더링과 무관).
             'paper-airplane': () => import('~/components/paperAirplane/index')
         },

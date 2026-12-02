@@ -45,10 +45,10 @@ const INLINE_SOURCE = [
   'w.gtag("set",{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});',
   'w.gtag("js",new Date());',
   // 페이지 주소는 canonical 주소에 쿼리(utm 등 유입 정보)를 붙여 만든다. 같은 페이지의 대소문자·슬래시·인코딩 변형을 하나로 모은다.
-  // canonical이 없으면(오류 페이지) 실제 주소에서 해시만 뗀다. 이미지 뷰어의 ?image=N은 화면 상태라 뺀다.
+  // canonical이 없으면(오류 페이지) 실제 주소에서 해시만 뗀다. 이미지 뷰어의 ?image=N과 언어 선택 ?lang=은 화면 상태라 뺀다.
   // src/plugins/analytics.client.js의 pageLocation()과 같은 규칙이다.
-  'var q=l.search.replace(/^\\?/,"").split("&"),r=[],j;',
-  'for(j=0;j<q.length;j++){if(q[j]&&q[j].split("=")[0]!=="image"){r.push(q[j]);}}',
+  'var q=l.search.replace(/^\\?/,"").split("&"),r=[],j,key;',
+  'for(j=0;j<q.length;j++){key=q[j].split("=")[0];if(q[j]&&key!=="image"&&key!=="lang"){r.push(q[j]);}}',
   'var k=d.querySelector?d.querySelector("link[rel=canonical]"):null;',
   'var p=(k&&k.href?k.href.split("#")[0]:l.protocol+"//"+l.host+l.pathname)+(r.length?"?"+r.join("&"):"");',
   'g.location=p;',

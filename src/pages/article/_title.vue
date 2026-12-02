@@ -3,13 +3,13 @@
     <transition name="slide-fade" v-on:after-leave="afterLeave">
       <div v-show="show" class="container">
         <div class="nav">
-          <p class="btn_back" @click="goBack" title="뒤로"><i class="material-icons">arrow_back</i> 뒤로</p>
-          <p class="btn_print" v-if="portfolio" @click="print" title="인쇄"><i class="material-icons">print</i></p>
+          <p class="btn_back" @click="goBack" :title="$t('common.back')"><i class="material-icons">arrow_back</i> {{ $t('common.back') }}</p>
+          <p class="btn_print" v-if="portfolio" @click="print" :title="$t('common.print')"><i class="material-icons">print</i></p>
         </div>
         <article-component :portfolio="portfolio" :clickImage="clickImage" :clickCategory="clickCategory" />
       </div>
     </transition>
-    <image-viewer :images="portfolioImages" :selectedImageIndex="selectedImageIndex"/>
+    <image-viewer :images="portfolioImages" :selectedImageIndex="selectedImageIndex" :articleTitle="localized.title"/>
   </div>
 </template>
 
@@ -29,6 +29,7 @@
         htmlToText,
         truncateText,
         ldJsonScript,
+        ogLocale,
         titleFromRouteParam
     } from '~/utils/site'
 
@@ -38,22 +39,26 @@
                 return {}
             }
             const category = this.categoryTitle
-            const heading = category ? `[${category}] ${this.portfolio.title}` : this.portfolio.title
+            // 제목·설명은 화면 언어로, 주소(canonical·og:url)는 언제나 한국어 제목 기준(canonicalUrl)
+            const title = this.localized.title
+            const heading = category ? `[${category}] ${title}` : title
             const description = this.metaDescription
             const image = this.primaryImage
             const url = this.canonicalUrl
+            const contentLang = this.contentLang
             return {
                 title: `${heading} | ${SITE_NAME}`,
                 meta: [
                     { hid: 'description', name: 'description', content: description },
-                    { hid: 'keywords', name: 'keywords', content: [category, this.portfolio.title].filter(Boolean).join(', ') },
+                    { hid: 'keywords', name: 'keywords', content: [category, title].filter(Boolean).join(', ') },
                     { hid: 'author', name: 'author', content: SITE_AUTHOR },
                     { hid: 'og:image', property: 'og:image', content: image },
                     { hid: 'og:type', property: 'og:type', content: 'article' },
                     { hid: 'og:site_name', property: 'og:site_name', content: SITE_NAME },
                     { hid: 'og:title', property: 'og:title', content: heading },
                     { hid: 'og:description', property: 'og:description', content: description },
-                    { hid: 'og:url', property: 'og:url', content: url }
+                    { hid: 'og:url', property: 'og:url', content: url },
+                    { hid: 'og:locale', property: 'og:locale', content: ogLocale(contentLang) }
                 ],
                 link: [
                     { hid: 'canonical', rel: 'canonical', href: url }
@@ -62,8 +67,9 @@
                     ldJsonScript({
                         '@context': 'https://schema.org',
                         '@type': 'Article',
-                        headline: this.portfolio.title,
+                        headline: title,
                         description,
+                        inLanguage: contentLang,
                         image,
                         author: {
                             '@type': 'Person',
@@ -125,8 +131,16 @@
                     ? this.portfolio.category.title
                     : ''
             },
+            // 화면 언어의 제목·본문(영어가 비면 한국어). 언어를 바꾸면 이미 받은 titleEn·conEn으로 다시 계산된다.
+            localized() {
+                return this.$lp(this.portfolio)
+            },
+            // 실제로 보여 주는 글의 언어. 영어 화면이어도 번역이 없으면 한국어 원문이므로 'ko'.
+            contentLang() {
+                return this.$store.state.lang === 'en' && !this.localized.untranslated ? 'en' : 'ko'
+            },
             contents() {
-                return this.portfolio ? this.$markdown.toHTML(this.portfolio.con) : ""
+                return this.portfolio ? this.$markdown.toHTML(this.localized.con) : ""
             },
             portfolioImages() {
                 return this.portfolio && Array.isArray(this.portfolio.PortfolioImages)

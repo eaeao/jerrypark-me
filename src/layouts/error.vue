@@ -3,7 +3,7 @@
     <p class="status">{{ statusCode }}</p>
     <h1 class="title">{{ heading }}</h1>
     <p class="message">{{ description }}</p>
-    <nuxt-link class="home" to="/">전체 포트폴리오 보기</nuxt-link>
+    <nuxt-link class="home" to="/">{{ $t('error.home') }}</nuxt-link>
   </section>
 </template>
 
@@ -25,12 +25,10 @@
         return this.statusCode === 404
       },
       heading() {
-        return this.notFound ? '페이지를 찾을 수 없어요' : '문제가 발생했어요'
+        return this.$t(this.notFound ? 'error.notFound.title' : 'error.general.title')
       },
       description() {
-        return this.notFound
-          ? '주소가 바뀌었거나 삭제된 페이지입니다.'
-          : '잠시 후 다시 시도해 주세요.'
+        return this.$t(this.notFound ? 'error.notFound.message' : 'error.general.message')
       }
     },
     head() {

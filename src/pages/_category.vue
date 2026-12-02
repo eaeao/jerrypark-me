@@ -29,21 +29,27 @@
       }
       const items = (this.$store.state.portfolios || [])
         .filter(portfolio => portfolio && portfolio.category && portfolio.category.title === title)
-      const names = items.slice(0, 3).map(portfolio => portfolio.title).join(' · ')
+      // 제목은 화면 언어로(영어가 없는 글은 한국어 제목이 섞인다).
+      const names = items.slice(0, 3).map(portfolio => this.$lp(portfolio).title).join(' · ')
       let description
       if (title === ABOUT) {
-        description = `Jerry Park(박동혁) 소개 페이지입니다.${names ? ` ${names}` : ''}`
+        description = `${this.$t('category.about.description')}${names ? ` ${names}` : ''}`
       } else {
-        description = `Jerry Park(박동혁)의 ${title} 포트폴리오입니다.`
+        description = this.$t('category.description', {category: title})
         if (items.length) {
-          description += ` 프로젝트 ${items.length}건: ${names}${items.length > 3 ? ' 등' : ''}`
+          let countKey = items.length === 1 ? 'category.count.one' : 'category.count.other'
+          if (items.length > 3) {
+            countKey = 'category.count.more'
+          }
+          description += ` ${this.$t(countKey, {count: items.length, names})}`
         }
       }
       return listPageHead({
         title: `${this.heading} | ${SITE_NAME}`,
         ogTitle: this.heading,
         description: truncateText(description, 160),
-        path: categoryPath(title)
+        path: categoryPath(title),
+        lang: this.$store.state.lang
       })
     },
     computed: {
@@ -54,7 +60,9 @@
         if (!this.categoryTitle) {
           return ''
         }
-        return this.categoryTitle === ABOUT ? 'Jerry Park 소개' : `${this.categoryTitle} 포트폴리오`
+        return this.categoryTitle === ABOUT
+          ? this.$t('category.about.heading')
+          : this.$t('category.heading', {category: this.categoryTitle})
       }
     },
     methods: {

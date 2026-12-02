@@ -3,9 +3,9 @@
     <transition name="slide-fade" v-on:after-leave="afterLeave">
       <div v-show="show" class="container">
         <div class="nav">
-          <p class="btn_back" @click="goBack" title="뒤로"><i class="material-icons">arrow_back</i> 뒤로</p>
-          <p class="btn_print" v-if="!loadedAllImages" title="인쇄"><loading /></p>
-          <p class="btn_print" v-else @click="print" title="인쇄"><i class="material-icons">print</i></p>
+          <p class="btn_back" @click="goBack" :title="$t('common.back')"><i class="material-icons">arrow_back</i> {{ $t('common.back') }}</p>
+          <p class="btn_print" v-if="!loadedAllImages" :title="$t('articles.preparing')"><loading /></p>
+          <p class="btn_print" v-else @click="print" :title="$t('common.print')"><i class="material-icons">print</i></p>
         </div>
         <article-component
           v-if="!portfolios"
@@ -29,7 +29,7 @@
     import {getPortfolios} from '~/store/api'
     import Article from '~/components/article/index'
     import Loading from '~/components/loading'
-    import {SITE_NAME, SITE_AUTHOR, DEFAULT_OG_IMAGE, absoluteUrl} from '~/utils/site'
+    import {SITE_NAME, SITE_AUTHOR, DEFAULT_OG_IMAGE, absoluteUrl, ogLocale} from '~/utils/site'
 
     // 인쇄본은 API의 마지막 항목(가장 오래된 프로필)을 맨 앞에 둔다.
     const moveLastToFront = (portfolios) => {
@@ -41,9 +41,11 @@
 
     export default {
         head() {
-            const description = 'Jerry Park(박동혁)의 포트폴리오 전체를 인쇄용으로 모은 페이지입니다.'
+            // 글마다 제목·본문·미번역 안내는 article-component가 화면 언어로 그린다.
+            const description = this.$t('articles.description')
+            const title = this.$t('articles.title')
             return {
-                title: `DongHyuk Park's Portfolio | ${SITE_NAME}`,
+                title: `${title} | ${SITE_NAME}`,
                 meta: [
                     { hid: 'description', name: 'description', content: description },
                     // 모든 글을 그대로 복제한 인쇄용 페이지라 검색 결과에는 넣지 않는다.
@@ -52,9 +54,10 @@
                     { hid: 'og:image', property: 'og:image', content: DEFAULT_OG_IMAGE },
                     { hid: 'og:type', property: 'og:type', content: 'website' },
                     { hid: 'og:site_name', property: 'og:site_name', content: SITE_NAME },
-                    { hid: 'og:title', property: 'og:title', content: 'DongHyuk Park\'s Portfolio' },
+                    { hid: 'og:title', property: 'og:title', content: title },
                     { hid: 'og:description', property: 'og:description', content: description },
-                    { hid: 'og:url', property: 'og:url', content: absoluteUrl('/articles/') }
+                    { hid: 'og:url', property: 'og:url', content: absoluteUrl('/articles/') },
+                    { hid: 'og:locale', property: 'og:locale', content: ogLocale(this.$store.state.lang) }
                 ]
             }
         },

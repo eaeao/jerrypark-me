@@ -26,7 +26,7 @@ export function getPortfolioList ({ category }) {
     return axiosInstance().post('',{
       query: `query ($category: String) {
   portfolios(category: $category) {
-    title date cover isMain category { title }
+    title titleEn date cover isMain category { title }
   }
 }`,
       variables: { category }
@@ -41,7 +41,7 @@ export function getPortfolio ({ title }) {
     return axiosInstance().post('',{
       query: `query ($title: String) {
   portfolio(title: $title) {
-    title con safe date category { title }
+    title titleEn con conEn safe date category { title }
     PortfolioImages {
       src isHidden
     }
@@ -59,7 +59,7 @@ export function getPortfolios () {
     return axiosInstance().post('',{
       query: `{
   portfolios(category: "") {
-    title con safe date category { title }
+    title titleEn con conEn safe date category { title }
     PortfolioImages {
       src isHidden
     }

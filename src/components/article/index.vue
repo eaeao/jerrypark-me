@@ -7,13 +7,13 @@
     itemprop="mainEntity"
   >
     <div class="header">
-      <H1 class="title" itemprop="headline">{{ portfolio.title }}</H1>
+      <H1 class="title" itemprop="headline" :lang="titleLang">{{ localized.title }}</H1>
       <div class="info">
         <button
           class="category"
           type="button"
           @click="clickCategory ? clickCategory() : null"
-          :aria-label="`${portfolio.category && portfolio.category.title} 카테고리 목록 보기`"
+          :aria-label="$t('article.categoryLink', {category: categoryTitle})"
         >
           {{ portfolio.category && portfolio.category.title }}
         </button>
@@ -21,6 +21,8 @@
           <time :datetime="isoDate" itemprop="datePublished">{{ portfolio.date }}</time>
         </p>
       </div>
+      <!-- 영어 화면인데 영어 번역이 없으면 한국어 원문을 보여 준다는 안내(인쇄에도 남긴다) -->
+      <p v-if="localized.untranslated" class="untranslated">{{ $t('article.untranslated') }}</p>
     </div>
     <div class="images" itemprop="image">
       <div class="images_bg"></div>
@@ -31,11 +33,11 @@
           class="image_button"
           type="button"
           @click="clickImage ? clickImage(idx) : null"
-          :aria-label="`${portfolio.title} 이미지 ${idx + 1} 크게 보기`"
+          :aria-label="$t('article.imageButton', {n: idx + 1, title: localized.title})"
         >
           <img
             :src="`https://jerrypark.me/media/${_img.src}`"
-            :alt="`${portfolio.title} 이미지 ${idx + 1}`"
+            :alt="$t('article.imageAlt', {n: idx + 1, title: localized.title})"
             :loading="eagerImages ? 'eager' : 'lazy'"
             @load="_loadedImage(_img.src)"
             @error="_loadedImage(_img.src)"
@@ -43,7 +45,7 @@
         </button>
       </div>
     </div>
-    <div class="body" v-html="contents" itemprop="articleBody"></div>
+    <div class="body" v-html="contents" itemprop="articleBody" :lang="bodyLang"></div>
   </div>
   <div class="content loading" v-else>
     <div class="header">
@@ -66,16 +68,34 @@
 </template>
 
 <script>
+  import {translate} from '~/utils/i18n'
+  import {fallbackLang} from '~/utils/site'
+
   export default {
       inheritAttrs: false,
       // eagerImages: 인쇄 페이지처럼 모든 이미지가 로드돼야 하는 곳에서 lazy loading을 끈다.
       props: ['portfolio', 'clickImage', 'clickCategory', 'loadedImage', 'eagerImages'],
       computed: {
+          // 화면 언어의 제목·본문(영어가 비면 한국어). 언어를 바꾸면 이미 받은 titleEn·conEn으로 다시 계산된다.
+          localized() {
+              return this.$lp(this.portfolio)
+          },
+          titleLang() {
+              return this.portfolio ? fallbackLang(this.$store.state.lang, this.portfolio.titleEn) : null
+          },
+          bodyLang() {
+              return this.portfolio ? fallbackLang(this.$store.state.lang, this.portfolio.conEn) : null
+          },
+          categoryTitle() {
+              return this.portfolio && this.portfolio.category && this.portfolio.category.title
+                  ? this.portfolio.category.title
+                  : ''
+          },
           contents() {
               if (!this.portfolio) {
                   return ""
               }
-              return this.addAnchors(this.$markdown.toHTML(this.portfolio.con))
+              return this.addAnchors(this.$markdown.toHTML(this.localized.con))
           },
           portfolioImages() {
               return this.portfolio ? this.portfolio.PortfolioImages.filter(ele => !ele.isHidden) : []
@@ -98,6 +118,9 @@
           addAnchors(html) {
               if (!html) return ""
               const slugStore = {}
+              // 앵커 aria-label은 본문과 같은 언어로 쓴다(한국어 대체 본문은 lang="ko"라 안내도 한국어로).
+              const labelLang = this.bodyLang || this.$store.state.lang
+              const sectionLabel = text => translate(labelLang, 'article.sectionAnchor', {text})
               const hasHeading = /<h2(\s|>)/i.test(html)
               if (hasHeading) {
                   return html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (match, attrs = '', inner) => {
@@ -114,7 +137,7 @@
                       }
                       const normalizedAttrs = attrs.trim().replace(/\s+/g, ' ')
                       const attrString = normalizedAttrs ? ` ${normalizedAttrs}` : ''
-                      return `<h2${attrString}><a class="body-anchor" href="#${slug}" aria-label="${pureText} 섹션으로 이동">${inner}</a></h2>`
+                      return `<h2${attrString}><a class="body-anchor" href="#${slug}" aria-label="${sectionLabel(pureText)}">${inner}</a></h2>`
                   })
               }
               return html.replace(/<strong>([\s\S]*?)<\/strong>/gi, (match, text) => {
@@ -123,7 +146,7 @@
                       return match
                   }
                   const slug = this.slugify(pureText, slugStore)
-                  return `<a id="${slug}" class="body-anchor" href="#${slug}" aria-label="${pureText} 섹션으로 이동"><strong>${text}</strong></a>`
+                  return `<a id="${slug}" class="body-anchor" href="#${slug}" aria-label="${sectionLabel(pureText)}"><strong>${text}</strong></a>`
               })
           },
           slugify(text, store) {
@@ -194,6 +217,16 @@
           font: inherit;
           text-decoration: underline;
         }
+      }
+
+      .untranslated {
+        margin-top: 20px;
+        padding: 12px 16px;
+        border-left: 3px solid #949daa;
+        background-color: #f5f5f7;
+        color: #4d4e51;
+        font-size: 14px;
+        line-height: 1.6;
       }
     }
 

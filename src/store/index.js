@@ -1,5 +1,6 @@
 import {getCategories, getPortfolioList} from '~/store/api'
 import {resolveCategoryTitle} from '~/utils/site'
+import {DEFAULT_LANG, normalizeLang, resolveLang} from '~/utils/i18n'
 
 const normalizePortfolios = (rawPortfolios = []) => {
   if (!Array.isArray(rawPortfolios)) {
@@ -41,10 +42,29 @@ const logStoreError = (label, error) => {
   }
 };
 
+// 같은 주소라도 언어(쿠키·Accept-Language)에 따라 HTML이 달라지므로
+// - Cache-Control: private, no-cache — 공유 캐시는 저장하지 않고, 브라우저는 매번 ETag로 다시 확인한다
+//   (언어를 바꾸면 ETag가 달라져 새 HTML을 받는다. no-store가 아니라 뒤로 가기 캐시는 그대로).
+// - Vary: Accept-Language — Cookie는 넣지 않는다. GA 쿠키(_ga_<ID>)가 페이지를 볼 때마다 바뀌어 재검증(304)을 못 쓰게 된다.
+const setLangCacheHeaders = (res) => {
+  if (!res || res.headersSent || typeof res.getHeader !== 'function') {
+    return
+  }
+  res.setHeader('Cache-Control', 'private, no-cache')
+  const current = res.getHeader('Vary')
+  const list = current ? String(current).split(',').map(v => v.trim()).filter(Boolean) : []
+  if (list.map(v => v.toLowerCase()).indexOf('accept-language') === -1) {
+    list.push('Accept-Language')
+  }
+  res.setHeader('Vary', list.join(', '))
+};
+
 export const state = () => ({
   categories: null,
   portfolios: null,
-  category: 'ALL'
+  category: 'ALL',
+  // 화면 언어('ko' | 'en'). 서버 렌더링 때 nuxtServerInit에서 정하고, 국기 버튼(components/langSwitch)이 바꾼다.
+  lang: DEFAULT_LANG
 });
 
 export const mutations = {
@@ -56,11 +76,23 @@ export const mutations = {
   },
   setCategory: (state, _category) => {
     state.category = _category
+  },
+  setLang: (state, _lang) => {
+    state.lang = normalizeLang(_lang) || DEFAULT_LANG
   }
 };
 
 export const actions = {
-  async nuxtServerInit({commit, state}, {route}) {
+  async nuxtServerInit({commit, state}, {route, req, res}) {
+    // 언어는 목록·글을 그리기 전에 정한다(utils/i18n.js의 resolveLang 순서).
+    commit('setLang', resolveLang({
+      query: route && route.query ? route.query.lang : null,
+      cookieHeader: req && req.headers ? req.headers.cookie : '',
+      acceptLanguage: req && req.headers ? req.headers['accept-language'] : '',
+      userAgent: req && req.headers ? req.headers['user-agent'] : ''
+    }));
+    setLangCacheHeaders(res);
+
     try {
       const {data} = await getCategories();
       if (data && data.data && data.data.categories) {

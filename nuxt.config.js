@@ -65,6 +65,8 @@ module.exports = {
     {path: '/sitemap.xml', handler: '~/serverMiddleware/sitemap.js'}
   ],
   plugins: [
+    // 한국어·영어 전환($t, $lp). 언어는 store.state.lang(서버 렌더링 때 nuxtServerInit에서 정함).
+    {src: '~/plugins/i18n.js', ssr: true},
     {src: '~/plugins/markdown.js', ssr: true},
     {src: '~/plugins/analytics.client.js', mode: 'client'}
   ],

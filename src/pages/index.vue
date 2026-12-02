@@ -1,9 +1,9 @@
 <template>
   <section class="home" itemscope itemtype="https://schema.org/CollectionPage">
     <header class="sr-only">
-      <h1 itemprop="name">포트폴리오 전체 목록</h1>
+      <h1 itemprop="name">{{ $t('home.heading') }}</h1>
       <p itemprop="description">
-        Jerry Park의 최신 포트폴리오 카드 목록입니다. 각 카드는 상세 페이지로 이동하는 크롤링 가능한 링크를 제공합니다.
+        {{ $t('home.intro') }}
       </p>
     </header>
     <div class="seo-links sr-only">
@@ -13,12 +13,12 @@
             v-if="portfolio"
             :to="articlePath(portfolio.title)"
             rel="bookmark"
-            :title="`[${portfolio.category && portfolio.category.title ? portfolio.category.title : '카테고리 미정'}] ${portfolio.title}`"
+            :title="`[${portfolio.category && portfolio.category.title ? portfolio.category.title : $t('home.uncategorized')}] ${$lp(portfolio).title}`"
             itemprop="hasPart"
             itemscope
             itemtype="https://schema.org/CreativeWork"
           >
-            <span itemprop="name">{{ portfolio.title }}</span>
+            <span itemprop="name" :lang="fallbackLang($store.state.lang, portfolio.titleEn)">{{ $lp(portfolio).title }}</span>
           </nuxt-link>
         </li>
       </ul>
@@ -28,7 +28,7 @@
 
 <script>
   import {mapActions} from 'vuex'
-  import {SITE_NAME, listPageHead, truncateText, articlePath} from '~/utils/site'
+  import {SITE_NAME, listPageHead, truncateText, articlePath, fallbackLang} from '~/utils/site'
 
   export default {
     head() {
@@ -39,14 +39,19 @@
       const fields = (this.$store.state.categories || [])
         .map(category => category && category.title)
         .filter(title => title && title !== 'ABOUT')
-      let description = 'Jerry Park(박동혁)의 포트폴리오 전체 목록입니다.'
+      let description = this.$t('home.description')
       if (count) {
-        description += ` ${fields.length ? `${fields.join(', ')} 분야 ` : ''}프로젝트 ${count}건을 모았습니다.`
+        // 영어는 1건이면 단수(project), 그 밖에는 복수(projects)
+        const plural = count === 1 ? 'one' : 'other'
+        description += ' ' + (fields.length
+          ? this.$t(`home.countInFields.${plural}`, {count, fields: fields.join(', ')})
+          : this.$t(`home.count.${plural}`, {count}))
       }
       return listPageHead({
         title: SITE_NAME,
         description: truncateText(description, 160),
-        path: '/'
+        path: '/',
+        lang: this.$store.state.lang
       })
     },
     computed: {
@@ -55,7 +60,9 @@
       }
     },
     methods: {
+      // 링크 주소는 언어와 상관없이 한국어 제목으로 만든다.
       articlePath,
+      fallbackLang,
       ...mapActions({
         setCategory: 'setCategory',
         getPortfolios: 'getPortfolios'

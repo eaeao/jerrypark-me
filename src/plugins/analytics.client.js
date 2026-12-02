@@ -12,12 +12,12 @@
 const PAGE_READY_TIMEOUT = 1500
 
 // 서버 코드(src/modules/analytics.js)와 같은 규칙으로 페이지 주소를 만든다: canonical 주소 + 쿼리(utm 등 유입 정보).
-// canonical이 없으면(오류 페이지) 실제 주소에서 해시만 뗀다. 이미지 뷰어의 ?image=N은 화면 상태라 뺀다.
+// canonical이 없으면(오류 페이지) 실제 주소에서 해시만 뗀다. 이미지 뷰어의 ?image=N과 언어 선택 ?lang=은 화면 상태라 뺀다.
 // 같은 페이지의 대소문자·슬래시·인코딩 변형(/web, /WEB/, %2C 등)이 GA에서 한 주소로 모인다.
 function pageLocation () {
   const l = window.location
   const params = l.search.replace(/^\?/, '').split('&')
-    .filter(param => param && param.split('=')[0] !== 'image')
+    .filter(param => param && param.split('=')[0] !== 'image' && param.split('=')[0] !== 'lang')
   const query = params.length ? '?' + params.join('&') : ''
   const canonical = document.querySelector('link[rel=canonical]')
   if (canonical && canonical.href) {

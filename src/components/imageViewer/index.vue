@@ -3,7 +3,7 @@
     <transition name="slide-fade">
       <div v-show="selectedImageIndex > -1" class="container" @click="handleContainerClick">
         <div class="header">
-          <p class="btn_back" @click="goBack"><i class="material-icons">close</i> 닫기</p>
+          <p class="btn_back" @click="goBack"><i class="material-icons">close</i> {{ $t('common.close') }}</p>
         </div>
         <client-only>
           <component
@@ -18,18 +18,20 @@
             @page-change="pageChange"
             @transition-end="transitionEnd"
           >
+            <!-- slide의 title은 vue-carousel 아래 페이지 점의 이름이 된다(없으면 'Item 0'). -->
             <component
               :is="slide"
               v-for="(image, index) in images"
               :key="index"
               :data-src="`https://jerrypark.me/media/${image.src}`"
+              :title="$t('imageViewer.imageAlt', {n: index + 1})"
               @slide-click="slideClick"
               @click.stop
             >
               <img
                 class="image"
                 :src="`https://jerrypark.me/media/${image.src}`"
-                :alt="`이미지 ${index + 1}`"
+                :alt="imageAlt(index)"
                 loading="lazy"
               />
             </component>
@@ -43,7 +45,8 @@
 <script>
     export default {
         name: "image-viewer",
-        props: ['images', 'selectedImageIndex'],
+        // articleTitle: 사진 alt에 넣을 글 제목(화면 언어의 제목). 없으면 '이미지 N'만 쓴다.
+        props: ['images', 'selectedImageIndex', 'articleTitle'],
         data() {
             return {
                 index: 0
@@ -58,6 +61,11 @@
             }
         },
         methods: {
+            imageAlt(index) {
+                return this.articleTitle
+                    ? this.$t('article.imageAlt', {n: index + 1, title: this.articleTitle})
+                    : this.$t('imageViewer.imageAlt', {n: index + 1})
+            },
             goBack() {
                 this.$router.replace({query: {}})
             },
