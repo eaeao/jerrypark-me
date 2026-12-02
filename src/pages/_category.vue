@@ -6,7 +6,7 @@
 
 <script>
   import {mapActions} from 'vuex'
-  import {SITE_NAME, listPageHead, resolveCategoryTitle, hasCategories, truncateText} from '~/utils/site'
+  import {SITE_NAME, listPageHead, resolveCategoryTitle, hasCategories, truncateText, categoryPath} from '~/utils/site'
 
   // ABOUT은 프로필·회사 소개라 '포트폴리오'·'프로젝트'라고 부르지 않는다.
   const ABOUT = 'ABOUT'
@@ -43,7 +43,7 @@
         title: `${this.heading} | ${SITE_NAME}`,
         ogTitle: this.heading,
         description: truncateText(description, 160),
-        path: `/${title.toLowerCase()}/`
+        path: categoryPath(title)
       })
     },
     computed: {

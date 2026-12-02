@@ -11,7 +11,7 @@
         <li v-for="(portfolio, index) in portfolios" :key="`seo-link-${index}`">
           <nuxt-link
             v-if="portfolio"
-            :to="`/article/${encodeURIComponent(portfolio.title.replace(/ /gi, '―'))}`"
+            :to="articlePath(portfolio.title)"
             rel="bookmark"
             :title="`[${portfolio.category && portfolio.category.title ? portfolio.category.title : '카테고리 미정'}] ${portfolio.title}`"
             itemprop="hasPart"
@@ -28,7 +28,7 @@
 
 <script>
   import {mapActions} from 'vuex'
-  import {SITE_NAME, listPageHead, truncateText} from '~/utils/site'
+  import {SITE_NAME, listPageHead, truncateText, articlePath} from '~/utils/site'
 
   export default {
     head() {
@@ -55,6 +55,7 @@
       }
     },
     methods: {
+      articlePath,
       ...mapActions({
         setCategory: 'setCategory',
         getPortfolios: 'getPortfolios'

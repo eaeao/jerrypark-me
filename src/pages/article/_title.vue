@@ -25,6 +25,7 @@
         DEFAULT_OG_IMAGE,
         LD_JSON_HID,
         absoluteUrl,
+        articlePath,
         htmlToText,
         truncateText,
         ldJsonScript,
@@ -143,10 +144,9 @@
                 if (!this.portfolio) {
                     return absoluteUrl(this.$route.path.replace(/\/+$/, ''))
                 }
-                // 요청 주소가 아니라 글 제목으로 만든다. 카드 링크(card.vue)와 같은 방식이라
+                // 요청 주소가 아니라 글 제목으로 만든다. 카드 링크·sitemap과 같은 articlePath()라
                 // /article/제목/, 공백을 %20으로 쓴 주소 같은 변형도 모두 sitemap의 주소 하나로 모인다.
-                const path = `/article/${encodeURIComponent(this.portfolio.title.replace(/ /g, '―'))}`
-                return absoluteUrl(this.$router.resolve(path).href)
+                return absoluteUrl(this.$router.resolve(articlePath(this.portfolio.title)).href)
             }
         },
         watch: {

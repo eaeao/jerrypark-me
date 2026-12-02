@@ -108,6 +108,18 @@ export function listPageHead ({ title, ogTitle, description, path }) {
   }
 }
 
+// 글 상세 주소. 제목의 공백을 '―'(U+2015)로 바꿔 인코딩한다. 되돌리는 쪽은 titleFromRouteParam().
+// 카드 링크, 홈의 크롤링용 링크, 글 canonical, sitemap(src/serverMiddleware/sitemap.js)이 모두 이 함수를 쓴다.
+// 화면에 나가는 주소는 Nuxt의 router.resolve()가 ufo의 normalizeURL로 한 번 더 정규화한다(',' ':' 같은 문자는 풀어 쓴다).
+export function articlePath (title) {
+  return `/article/${encodeURIComponent(`${title}`.replace(/ /g, '―'))}`
+}
+
+// 카테고리 목록 페이지 주소('WEB' → '/web/'). 헤더 메뉴, 카테고리 canonical, sitemap이 쓴다.
+export function categoryPath (title) {
+  return `/${`${title}`.toLowerCase()}/`
+}
+
 // 라우트 파라미터(/web/의 'web')를 API의 카테고리 제목('WEB')으로 바꾼다.
 // 목록에 없거나 카테고리 목록 자체를 못 불러왔으면 null.
 // (목록이 없을 때 아무 값이나 받아 주면 /wp-login.php 같은 주소가 검색에 잡히는 200 페이지가 된다.

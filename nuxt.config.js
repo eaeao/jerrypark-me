@@ -58,6 +58,12 @@ module.exports = {
       hosts: ['jerrypark.me']
     }]
   ],
+  /*
+  ** /sitemap.xml은 요청 때 백엔드 글 목록으로 만든다. 같은 이름의 파일을 src/static/에 두면 그 파일이 먼저 나가므로 두지 않는다.
+  */
+  serverMiddleware: [
+    {path: '/sitemap.xml', handler: '~/serverMiddleware/sitemap.js'}
+  ],
   plugins: [
     {src: '~/plugins/markdown.js', ssr: true},
     {src: '~/plugins/analytics.client.js', mode: 'client'}

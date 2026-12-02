@@ -57,6 +57,7 @@ jerrypark-me/
 │   ├── modules/     # 로컬 Nuxt 모듈(Google 애널리틱스 설치 코드)
 │   ├── pages/       # 페이지 컴포넌트
 │   ├── plugins/     # Vue 플러그인
+│   ├── serverMiddleware/ # 서버 미들웨어(/sitemap.xml)
 │   ├── static/      # 정적 파일
 │   └── store/       # Vuex 스토어
 ├── .nuxt/           # Nuxt 빌드 결과물
@@ -67,6 +68,12 @@ jerrypark-me/
 ├── package.json     # 프로젝트 메타데이터 및 의존성
 └── yarn.lock        # Yarn 의존성 잠금 파일
 ```
+
+## sitemap
+- `/sitemap.xml`은 정적 파일이 아니다. `src/serverMiddleware/sitemap.js`가 요청 때 백엔드 API(홈 화면과 같은 카테고리·글 목록)로 만들고, 프로세스마다 10분 동안 메모리에 둔다. 글을 Django 관리 화면에서 추가·수정해도 다시 배포할 필요가 없다.
+- 홈(`/`), `/privacy/`, 카테고리 페이지, 모든 글이 들어간다. 인쇄용 `/articles/`는 noindex라 넣지 않는다.
+- 글 주소는 카드 링크·canonical과 같은 `articlePath()`(`src/utils/site.js`)로 만든다.
+- static 파일이 serverMiddleware보다 먼저 응답하므로 `src/static/sitemap.xml`을 다시 두면 안 된다. `robots.txt`의 `Sitemap:` 줄은 이 주소를 가리킨다.
 
 ## Google 애널리틱스 4
 - 측정 ID(`G-LP9CR8XT0T`)와 측정할 호스트는 `nuxt.config.js`의 `modules` 항목 한 곳에서 정한다. 측정 ID는 페이지 소스에 그대로 나가는 공개 값이다.

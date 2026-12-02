@@ -45,6 +45,8 @@
 </template>
 
 <script>
+    import {articlePath as articlePathOf} from '~/utils/site'
+
     export default {
         name: "card",
         props: {
@@ -61,7 +63,7 @@
         },
         computed: {
             articlePath() {
-                return `/article/${encodeURIComponent(this.portfolio.title.replace(/ /gi, '―'))}`
+                return articlePathOf(this.portfolio.title)
             },
             linkTitle() {
                 const category = this.categoryTitle ? `[${this.categoryTitle}] ` : ''

@@ -17,7 +17,7 @@
       <li v-for="_category in categories" :key="_category.index">
         <router-link
           exact
-          :to="`/${_category.title.toLowerCase()}/`"
+          :to="categoryPath(_category.title)"
           :class="{'active': category === _category.title}"
           :aria-current="category === _category.title ? 'page' : null"
         >
@@ -39,9 +39,13 @@
 </template>
 
 <script>
+    import {categoryPath} from '~/utils/site'
 
     export default {
         name: "head-content",
+        methods: {
+            categoryPath
+        },
         computed: {
             categories() {
                 return this.$store.state.categories

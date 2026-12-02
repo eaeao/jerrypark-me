@@ -1,4 +1,4 @@
-import Vue from 'vue'
+// 브라우저, 서버 렌더링, sitemap 서버 미들웨어(src/serverMiddleware/sitemap.js)가 같이 쓴다.
 import axios from 'axios'
 
 const axiosInstance = function () {
