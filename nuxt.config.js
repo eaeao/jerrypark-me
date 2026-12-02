@@ -48,10 +48,19 @@ module.exports = {
     }
   },
   modules: [
-    'nuxt-material-design-icons'
+    'nuxt-material-design-icons',
+    /*
+    ** Google 애널리틱스 4. 측정 ID는 페이지 소스에 그대로 나가는 공개 값이다(GA 속성 'JerryPark - GA4').
+    ** `nuxt start` 때 읽으므로 바꿀 때 다시 빌드하지 않아도 된다. 환경 변수와 동작은 src/modules/analytics.js 참고.
+    */
+    ['~/modules/analytics', {
+      measurementId: 'G-LP9CR8XT0T',
+      hosts: ['jerrypark.me']
+    }]
   ],
   plugins: [
-    {src: '~/plugins/markdown.js', ssr: true}
+    {src: '~/plugins/markdown.js', ssr: true},
+    {src: '~/plugins/analytics.client.js', mode: 'client'}
   ],
   router: {
     middleware: ['https']

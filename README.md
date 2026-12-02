@@ -54,6 +54,7 @@ jerrypark-me/
 │   ├── components/  # 재사용 가능한 Vue 컴포넌트
 │   ├── layouts/     # 페이지 레이아웃 템플릿
 │   ├── middleware/  # 라우트 미들웨어
+│   ├── modules/     # 로컬 Nuxt 모듈(Google 애널리틱스 설치 코드)
 │   ├── pages/       # 페이지 컴포넌트
 │   ├── plugins/     # Vue 플러그인
 │   ├── static/      # 정적 파일
@@ -66,6 +67,20 @@ jerrypark-me/
 ├── package.json     # 프로젝트 메타데이터 및 의존성
 └── yarn.lock        # Yarn 의존성 잠금 파일
 ```
+
+## Google 애널리틱스 4
+- 측정 ID(`G-LP9CR8XT0T`)와 측정할 호스트는 `nuxt.config.js`의 `modules` 항목 한 곳에서 정한다. 측정 ID는 페이지 소스에 그대로 나가는 공개 값이다.
+- `src/modules/analytics.js`: 서버 렌더링 HTML의 `<head>` 끝에 GA 관리 화면이 주는 최신 설치 코드(`gtm.js?id=G-…`)를 넣고 첫 페이지 조회를 보낸다. 운영 호스트(`jerrypark.me`)에서만, 자동화 브라우저가 아닐 때만 동작하고 `nuxt dev`에서는 넣지 않는다.
+  - `gtm.js`에서는 `gtag('config')`가 무시되므로 설정은 `gtag('js')`보다 앞의 `gtag('set')`으로 준다(첫 페이지 조회 자동 전송 끄기, Google 신호·광고 개인화 끄기).
+- `src/plugins/analytics.client.js`: 라우트 경로가 바뀔 때 새 페이지의 제목과 canonical 주소로 페이지 조회를 보낸다(쿼리·해시만 바뀌면 보내지 않음). 이미지 뷰어 열기(`select_content`)와 인쇄(`print`)도 보낸다.
+  - 페이지 주소는 canonical 주소에 쿼리(utm 등)를 붙여 만들고, 이미지 뷰어의 `?image=N`은 뺀다. 같은 페이지의 대소문자·슬래시·인코딩 변형이 한 주소로 모인다.
+- GA 관리 화면의 향상된 측정 > 페이지 조회 > '브라우저 방문 기록 이벤트를 토대로 한 페이지 변경사항'은 꺼 둬야 한다. 켜면 페이지 조회가 두 번씩 집계된다.
+- `src/pages/privacy.vue`(`/privacy/`): GA 사용을 알리는 개인정보 처리방침과 '이 브라우저에서 수집 끄기' 버튼. 본인 방문을 빼고 싶을 때도 이 버튼을 쓴다.
+- 환경 변수(`nuxt start` 때 읽음, 다시 빌드할 필요 없음)
+  - `GA_MEASUREMENT_ID`: 측정 ID를 덮어쓴다. 빈 값이면 GA를 넣지 않는다.
+  - `GA_DEBUG=1`: 코드가 보내는 이벤트(페이지 조회, `select_content`, `print`)에 `debug_mode`를 붙여 DebugView에 보이게 한다. Google 태그가 스스로 보내는 `user_engagement`에는 붙지 않는다.
+  - `GA_EXTRA_HOSTS`(쉼표 구분), `GA_ALLOW_AUTOMATION=1`: 로컬 검증용. 운영 ID가 아닌 테스트용 `GA_MEASUREMENT_ID`와 함께 줄 때만 적용된다.
+- 로컬 검증 예: `GA_MEASUREMENT_ID=G-TEST000001 GA_EXTRA_HOSTS=127.0.0.1 GA_ALLOW_AUTOMATION=1 nuxt start`로 띄우고, 헤드리스 크롬의 CDP Fetch로 `/g/collect` 요청을 가로채 확인한다(실제 전송은 막는다).
 
 ## 스크립트 명령어
 - `yarn dev`: 개발 서버 실행

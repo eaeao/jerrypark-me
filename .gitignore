@@ -11,8 +11,5 @@ npm-debug.log
 dist
 
 .idea
-plugins/global.js
-plugins/hotjar.js
-plugins/ga.js
 
 .cursor

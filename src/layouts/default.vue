@@ -6,7 +6,8 @@
         <list-content v-if="!hasError" :portfolios="portfolios"/>
         <nuxt/>
       </main>
-      <footer class="sr-only" aria-label="저작권 및 추가 정보">
+      <footer class="site-footer" aria-label="사이트 정보">
+        <nuxt-link to="/privacy/">개인정보 처리방침</nuxt-link>
       </footer>
     </div>
     <!-- 3D 종이비행기 오버레이 (클라이언트 전용) -->
@@ -90,6 +91,26 @@
       footer {
         margin-top: auto;
       }
+
+      .site-footer {
+        padding: 26px 0 16px;
+        font-size: 13px;
+
+        a {
+          // 배경(#f5f5f7) 위 대비 4.5:1 이상, 터치 높이 44px
+          display: inline-block;
+          padding: 14px 0;
+          line-height: 16px;
+          color: #666;
+
+          @media (hover: hover) {
+            &:hover {
+              color: #333;
+              text-decoration: underline;
+            }
+          }
+        }
+      }
     }
   }
 </style>
@@ -132,7 +153,8 @@
           display: block !important;
           padding: 0 !important;
 
-          > .head-content {
+          > .head-content,
+          > .site-footer {
             display: none;
           }
 
